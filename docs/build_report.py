@@ -428,7 +428,7 @@ def build():
         add_paragraph(doc, "".join(para))
 
     doc.core_properties.title = "网上书店管理系统课程设计报告"
-    doc.core_properties.author = "常严浩"
+    doc.core_properties.author = "常严浩、龚华"
     doc.save(OUT)
     print(f"written {OUT}")
 
