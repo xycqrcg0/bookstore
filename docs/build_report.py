@@ -25,10 +25,10 @@ IMG_WIDTH = {
     "er_books.png": Cm(9.6),
     "er_purchase.png": Cm(5.6),
     "er_customer.png": Cm(10.0),
-    "arch.png": Cm(8.5),
-    "01_home.png": Cm(7.5),
-    "04_admin.png": Cm(7.5),
-    "05_purchase.png": Cm(7.5),
+    "arch.png": Cm(10.0),
+    "01_home.png": Cm(9.5),
+    "04_admin.png": Cm(12.0),
+    "05_purchase.png": Cm(12.0),
 }
 DEFAULT_IMG_WIDTH = Cm(11.0)
 

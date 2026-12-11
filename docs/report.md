@@ -395,17 +395,19 @@ docker exec -e MYSQL_PWD=*** mysql mysqldump -uroot --single-transaction \
 
 单人项目。本人负责：需求与业务规则整理；E-R、关系模式与规范化；20 表、22 外键、CHECK/唯一索引/生成列；7 视图、4 触发器、10 存储过程；种子与演示数据；Flask 全部路由与页面；数据库与 HTTP 测试脚本；性能对比与备份恢复；报告与图表。代码提交 d5bed79f3fb154e62a56061f0f9817ba897f0fe8 包含 db/、app/、tests/、docs/、README 与运行脚本。能解释数据模型、关键存储过程、事务边界与全部测试结果。
 
+<!-- pagebreak -->
+
 ## 十二、附件清单
 
-- [√] 源代码：app/（Flask 应用、模板、样式）
-- [√] DDL/迁移/回滚脚本：db/01_schema.sql ～ 05_security.sql
-- [√] 测试数据：db/02_seed.sql、db/04_demo.sql
-- [√] 测试证据：evidence/sql_tests.txt、http_tests.txt、backup.txt、perf.txt
-- [√] 执行计划：evidence/perf.txt
-- [√] 备份恢复证据：evidence/bookstore_backup.sql.gz、.sha256、backup.txt
-- [√] 运行部署说明：README.md、init_db.sh、run.sh
-- [√] AI 使用记录：本报告第十节
-- [√] 其他：docs/img 下 E-R 图、架构图、界面截图；docs/data_dictionary.md 字段级字典
+- √ 源代码：app/（Flask 应用、模板、样式）
+- √ DDL/迁移/回滚脚本：db/01_schema.sql ～ 05_security.sql
+- √ 测试数据：db/02_seed.sql、db/04_demo.sql
+- √ 测试证据：evidence/sql_tests.txt、http_tests.txt、backup.txt、perf.txt
+- √ 执行计划：evidence/perf.txt
+- √ 备份恢复证据：evidence/bookstore_backup.sql.gz、.sha256、backup.txt
+- √ 运行部署说明：README.md、init_db.sh、run.sh
+- √ AI 使用记录：本报告第十节
+- √ 其他：docs/img 下 E-R 图、架构图、界面截图；docs/data_dictionary.md 字段级字典
 <!-- pagebreak -->
 
 教师评语及成绩：
