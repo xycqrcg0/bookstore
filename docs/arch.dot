@@ -1,0 +1,33 @@
+digraph Arch {
+  graph [rankdir=TB, splines=true, nodesep=0.4, ranksep=0.7, fontname="Noto Sans CJK SC", bgcolor="white", pad=0.2];
+  node [shape=box, style="rounded,filled", fontname="Noto Sans CJK SC", fontsize=10, margin="0.2,0.12"];
+  edge [fontname="Noto Sans CJK SC", fontsize=9, color="#5a6b60", arrowsize=0.7];
+
+  customer [label="客户浏览器\n书目检索 / 购物车 / 下单付款\n缺书登记 / 订单查询", fillcolor="#eef4fb", color="#9db4d0"];
+  admin [label="书店管理员浏览器\n书目库存 / 缺书采购\n订单发货 / 客户信用", fillcolor="#fdf7e8", color="#d8c48f"];
+
+  subgraph cluster_app {
+    label="Flask 应用（演示层）"; fontsize=11; color="#c9d8cd"; style="rounded,dashed";
+    routes [label="路由与权限\n登录会话 / 管理员校验", fillcolor="#f2f7f1"];
+    tmpl [label="Jinja 模板\nHTML + CSS 界面", fillcolor="#f2f7f1"];
+    dal [label="数据访问层\nPyMySQL 参数化 SQL", fillcolor="#f2f7f1"];
+  }
+
+  subgraph cluster_db {
+    label="MySQL 8（bookstore 库）"; fontsize=11; color="#c9d4e5"; style="rounded,dashed";
+    tables [label="20 张表\n主键 / 外键 / CHECK / 唯一索引", fillcolor="#eef4fb"];
+    views [label="7 个视图\n书目目录 / 订单汇总 / 缺书 / 销售榜", fillcolor="#eef4fb"];
+    progs [label="10 个存储过程\n下单 / 付款 / 发货 / 采购入库", fillcolor="#eef4fb"];
+    trig [label="4 个触发器\n作者上限 / 关键字上限 / 库存流水", fillcolor="#eef4fb"];
+  }
+
+  customer -> routes [label="HTTP"];
+  admin -> routes [label="HTTP"];
+  routes -> tmpl [label="渲染"];
+  routes -> dal [label="调用"];
+  dal -> tables [label="SELECT/INSERT/UPDATE"];
+  dal -> views [label="查询"];
+  dal -> progs [label="CALL"];
+  progs -> tables [label="事务内读写"];
+  tables -> trig [label="触发"];
+}

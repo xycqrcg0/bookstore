@@ -1,0 +1,39 @@
+== 备份 ==
+-rw-r--r-- 1 wumi wumi 16K Dec 10 16:14 evidence/bookstore_backup.sql.gz
+5d5004f1cb2c9b8ab6031ed2c715751e53cbe952b0f24c75dc2f09a983cf49a7  evidence/bookstore_backup.sql.gz
+备份耗时：174 ms
+
+== 异库恢复 ==
+恢复耗时：1044 ms
+
+== 对象与数据核验 ==
+PASS  credit_level     5 行
+PASS  customer         5 行
+PASS  publisher        8 行
+PASS  author           30 行
+PASS  book_series      3 行
+PASS  book             17 行
+PASS  book_author      29 行
+PASS  keyword          16 行
+PASS  book_keyword     37 行
+PASS  stock            17 行
+PASS  stock_log        6 行
+PASS  supplier         5 行
+PASS  supplier_book    32 行
+PASS  shortage         2 行
+PASS  purchase_order   1 行
+PASS  purchase_item    1 行
+PASS  orders           3 行
+PASS  order_item       4 行
+PASS  shipment         2 行
+PASS  account_txn      4 行
+视图：原库 7 / 恢复库 7
+存储过程：原库 10 / 恢复库 10
+触发器：原库 4 / 恢复库 4
+
+== 关键业务数据校验 ==
+PASS  订单数据逐行一致
+PASS  表校验和一致
+
+RPO（本次备份时点）：备份完成于 2026-12-10 16:14:26；RTO（异库恢复）：1044 ms
+恢复库 bookstore_restore 已清理，备份文件保留：evidence/bookstore_backup.sql.gz

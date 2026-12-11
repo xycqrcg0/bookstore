@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}缺书登记 · 网上书店{% endblock %}
+{% block content %}
+<h1>缺书登记</h1>
+<div class="two-col">
+  <form method="post" class="panel stack">
+    <p class="muted">书号可空；填写书号且该书已在书目中时，系统自动补全书名与出版社。</p>
+    <label>书号 <input name="isbn" maxlength="13" placeholder="13位书号，可空"></label>
+    <label>书名 <input name="title" placeholder="必填，若书号已知可自动带出"></label>
+    <label>出版社 <input name="publisher"></label>
+    <label>需求数量 <input type="number" name="qty" value="1" min="1"></label>
+    <button class="primary">提交登记</button>
+  </form>
+  <div class="panel">
+    <h2>处理流程</h2>
+    <ol class="steps">
+      <li>缺书登记进入待采购队列，同一书号只保留一条未完成记录。</li>
+      <li>管理员按供应商汇总生成采购单。</li>
+      <li>采购到货入库后，缺书记录自动关闭、库存增加。</li>
+    </ol>
+  </div>
+</div>
+{% if mine %}
+<section class="panel">
+  <h2>我的缺书登记</h2>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>书号</th><th>书名</th><th class="num">数量</th><th>登记日期</th><th>状态</th></tr></thead>
+    <tbody>
+    {% for s in mine %}
+      <tr><td>{{ s.isbn or '—' }}</td><td>{{ s.title }}</td><td class="num">{{ s.qty }}</td>
+          <td>{{ s.reg_date }}</td>
+          <td><span class="badge {{ s.status }}">{{ {'open':'待采购','ordered':'已下采购单','closed':'已到货','cancelled':'已取消'}[s.status] }}</span></td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</section>
+{% endif %}
+{% endblock %}

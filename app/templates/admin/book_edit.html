@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}编辑 {{ book.title }} · 管理端{% endblock %}
+{% block content %}
+<p><a href="{{ url_for('admin_books') }}">← 返回书目列表</a></p>
+<h1>{{ book.title }}</h1>
+<p class="muted">书号 {{ book.isbn }} · 作者 {{ book.authors }} · 关键字 {{ book.keywords or '—' }}</p>
+
+<div class="two-col">
+  <form method="post" class="panel stack">
+    <h2>书目信息</h2>
+    <label>书名 <input name="title" value="{{ book.title }}" required></label>
+    <label>出版社
+      <select name="publisher_id">
+        {% for p in publishers %}<option value="{{ p.publisher_id }}" {{ 'selected' if p.publisher_id == book.publisher_id }}>{{ p.name }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>出版日期 <input type="date" name="pub_date" value="{{ book.pub_date or '' }}"></label>
+    <label>定价 <input type="number" name="price" step="0.01" min="0.01" value="{{ book.price }}"></label>
+    <label>最低库存 <input type="number" name="min_qty" min="0" value="{{ book.min_qty }}"></label>
+    <label>存放位置 <input name="location" value="{{ book.location or '' }}"></label>
+    <label>目录 <textarea name="toc" rows="2">{{ book.toc or '' }}</textarea></label>
+    <label>简介 <textarea name="description" rows="3">{{ book.description or '' }}</textarea></label>
+    <button class="primary">保存修改</button>
+  </form>
+
+  <div class="panel">
+    <h2>库存操作</h2>
+    <p>当前库存 <b class="price">{{ book.stock_qty }}</b> 本（下限 {{ book.min_qty }}）</p>
+    <form method="post" action="{{ url_for('admin_stock_adjust', isbn=book.isbn) }}" class="stack">
+      <label>变动数量（正数入库，负数出库）
+        <input type="number" name="delta" value="10" required></label>
+      <label>原因
+        <select name="reason">
+          <option value="purchase">采购补货</option>
+          <option value="manual">盘点调整</option>
+          <option value="return">退货入库</option>
+          <option value="damage">破损出库</option>
+        </select>
+      </label>
+      <button class="primary">提交库存变动</button>
+    </form>
+    <h3>最近库存流水</h3>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>时间</th><th class="num">变动</th><th class="num">结存</th><th>原因</th></tr></thead>
+      <tbody>
+      {% for l in logs %}
+        <tr><td>{{ l.log_time.strftime('%Y-%m-%d %H:%M') }}</td>
+            <td class="num {{ 'neg' if l.change_qty < 0 }}">{{ '%+d'|format(l.change_qty) }}</td>
+            <td class="num">{{ l.qty_after }}</td><td>{{ l.reason }}</td></tr>
+      {% else %}
+        <tr><td colspan="4" class="muted">暂无流水。</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

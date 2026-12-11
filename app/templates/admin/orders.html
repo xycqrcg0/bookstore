@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}订单发货 · 管理端{% endblock %}
+{% block content %}
+<h1>订单与发货</h1>
+<div class="tabs">
+  <a class="{{ 'active' if not status }}" href="{{ url_for('admin_orders') }}">全部</a>
+  {% for s, label in [('pending','待付款'),('paid','已付款'),('shipped','已发货'),('cancelled','已取消')] %}
+    <a class="{{ 'active' if status == s }}" href="{{ url_for('admin_orders', status=s) }}">{{ label }}</a>
+  {% endfor %}
+</div>
+
+<div class="table-wrap">
+<table>
+  <thead><tr><th>订单</th><th>客户</th><th>日期</th><th class="num">金额</th><th>状态</th><th>收货信息</th><th>发货操作</th></tr></thead>
+  <tbody>
+  {% for o in orders %}
+    <tr>
+      <td>#{{ o.order_id }}<br><span class="muted small">{{ o.item_kinds }} 种 / {{ o.total_qty }} 本</span></td>
+      <td>{{ o.customer_name }}</td>
+      <td>{{ o.order_date.strftime('%Y-%m-%d %H:%M') }}</td>
+      <td class="num">¥{{ '%.2f'|format(o.total_amount) }}</td>
+      <td><span class="badge {{ o.status }}">{{ {'pending':'待付款','paid':'已付款','shipped':'已发货','completed':'已完成','cancelled':'已取消'}[o.status] }}</span></td>
+      <td>{{ o.ship_address }}
+        {% if o.carrier %}<br><span class="muted small">{{ o.carrier }} {{ o.tracking_no }}</span>{% endif %}</td>
+      <td>
+        {% if o.status == 'paid' %}
+        <form method="post" action="{{ url_for('admin_ship', order_id=o.order_id) }}" class="stack tight">
+          <input name="carrier" value="顺丰速运" placeholder="承运商">
+          <input name="tracking_no" placeholder="运单号">
+          <button class="primary small">发货并扣库存</button>
+        </form>
+        {% elif o.status == 'pending' %}
+          <span class="muted small">等待客户付款</span>
+        {% else %}—{% endif %}
+      </td>
+    </tr>
+  {% else %}
+    <tr><td colspan="7" class="muted">暂无订单。</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

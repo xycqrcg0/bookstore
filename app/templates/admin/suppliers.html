@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}供应商 · 管理端{% endblock %}
+{% block content %}
+<h1>供应商管理</h1>
+<details class="panel">
+  <summary><b>新增供应商</b></summary>
+  <form method="post" class="grid-form">
+    <label>名称 <input name="name" required></label>
+    <label>联系人 <input name="contact"></label>
+    <label>电话 <input name="phone"></label>
+    <label>邮箱 <input type="email" name="email"></label>
+    <label class="span2">地址 <input name="address"></label>
+    <button class="primary span2">保存</button>
+  </form>
+</details>
+
+<section class="panel">
+  <h2>供应商列表</h2>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>编号</th><th>名称</th><th>联系人</th><th>电话</th><th>邮箱</th></tr></thead>
+    <tbody>
+    {% for s in suppliers %}
+      <tr><td>{{ s.supplier_id }}</td><td>{{ s.name }}</td><td>{{ s.contact or '—' }}</td>
+          <td>{{ s.phone or '—' }}</td><td>{{ s.email or '—' }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section class="panel">
+  <h2>供货信息</h2>
+  <form method="post" action="{{ url_for('admin_supply_add') }}" class="inline-form">
+    <select name="supplier_id" required>
+      <option value="">选择供应商</option>
+      {% for s in suppliers %}<option value="{{ s.supplier_id }}">{{ s.name }}</option>{% endfor %}
+    </select>
+    <select name="isbn" required>
+      <option value="">选择书目</option>
+      {% for b in books %}<option value="{{ b.isbn }}">{{ b.title }}</option>{% endfor %}
+    </select>
+    <input type="number" name="supply_price" step="0.01" min="0.01" placeholder="供货价" required>
+    <input type="number" name="lead_days" min="0" value="5" placeholder="供货周期">
+    <button class="primary small">保存供货关系</button>
+  </form>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>供应商</th><th>书目</th><th>书号</th><th class="num">供货价</th><th class="num">周期(天)</th></tr></thead>
+    <tbody>
+    {% for s in supplies %}
+      <tr><td>{{ s.supplier_name }}</td><td>{{ s.title }}</td><td>{{ s.isbn }}</td>
+          <td class="num">¥{{ '%.2f'|format(s.supply_price) }}</td><td class="num">{{ s.lead_days }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</section>
+{% endblock %}

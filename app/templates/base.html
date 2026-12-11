@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}网上书店管理系统{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap bar">
+    <a class="brand" href="{{ url_for('admin_dashboard') if is_admin else url_for('index') }}">
+      拾卷书店<span>网上书店管理系统</span>
+    </a>
+    {% if is_admin %}
+    <nav class="nav">
+      <a href="{{ url_for('admin_dashboard') }}">控制台</a>
+      <a href="{{ url_for('admin_books') }}">书目库存</a>
+      <a href="{{ url_for('admin_shortages') }}">缺书采购</a>
+      <a href="{{ url_for('admin_orders') }}">订单发货</a>
+      <a href="{{ url_for('admin_suppliers') }}">供应商</a>
+      <a href="{{ url_for('admin_customers') }}">客户信用</a>
+    </nav>
+    <form class="inline" method="post" action="{{ url_for('admin_logout') }}">
+      <button class="ghost small">退出管理</button>
+    </form>
+    {% else %}
+    <form class="search" action="{{ url_for('index') }}" method="get">
+      <input type="text" name="q" value="{{ request.args.get('q', '') }}" placeholder="书名 / 作者 / 出版社 / 关键字">
+      <button class="primary small">搜索</button>
+    </form>
+    <nav class="nav">
+      <a href="{{ url_for('index') }}">书目</a>
+      <a href="{{ url_for('shortage_request') }}">缺书登记</a>
+      <a href="{{ url_for('cart_view') }}">购物车{% if cart_count %}<b class="pill">{{ cart_count }}</b>{% endif %}</a>
+      {% if user %}
+        <a href="{{ url_for('orders') }}">我的订单</a>
+        <form class="inline" method="post" action="{{ url_for('logout') }}">
+          <button class="ghost small">{{ user.name }}，退出</button>
+        </form>
+      {% else %}
+        <a href="{{ url_for('login') }}">登录</a>
+        <a href="{{ url_for('register') }}">注册</a>
+      {% endif %}
+    </nav>
+    {% endif %}
+  </div>
+</header>
+
+<main class="wrap">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="flashes">
+      {% for category, message in messages %}
+        <div class="flash {{ category }}">{{ message }}</div>
+      {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+</main>
+
+<footer class="footer">
+  <div class="wrap">数据库系统原理课程设计 · 网上书店管理系统 · MySQL 8 + Flask · 演示数据均为虚构</div>
+</footer>
+</body>
+</html>

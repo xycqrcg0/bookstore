@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}缺书采购 · 管理端{% endblock %}
+{% block content %}
+<h1>缺书登记与采购</h1>
+
+<section class="panel">
+  <h2>按供应商生成采购单</h2>
+  <form method="post" action="{{ url_for('admin_create_purchase') }}" class="inline-form">
+    <select name="supplier_id" required>
+      <option value="">选择供应商</option>
+      {% for s in suppliers %}<option value="{{ s.supplier_id }}">{{ s.name }}</option>{% endfor %}
+    </select>
+    <button class="primary">汇总待采购缺书并生成</button>
+  </form>
+  <p class="muted small">只汇总该供应商有报价且状态为“待采购”的记录；生成后缺书状态变为“已下采购单”。</p>
+</section>
+
+<section class="panel">
+  <h2>缺书登记</h2>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>书号</th><th>书名</th><th>出版社</th><th class="num">数量</th><th>登记日期</th><th>客户</th><th>建议供应商</th><th>状态</th></tr></thead>
+    <tbody>
+    {% for s in shortages %}
+      <tr><td>{{ s.isbn or '—' }}</td><td>{{ s.title }}</td><td>{{ s.publisher or '—' }}</td>
+          <td class="num">{{ s.qty }}</td><td>{{ s.reg_date }}</td><td>{{ s.customer_name or '—' }}</td>
+          <td>{{ s.supplier_name or '未指定' }}</td>
+          <td><span class="badge {{ s.status }}">{{ {'open':'待采购','ordered':'已下采购单','closed':'已到货','cancelled':'已取消'}[s.status] }}</span></td></tr>
+    {% else %}
+      <tr><td colspan="8" class="muted">暂无缺书登记。</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section class="panel">
+  <h2>采购单</h2>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>采购单</th><th>供应商</th><th>日期</th><th class="num">品种</th><th class="num">数量</th><th class="num">金额</th><th>状态</th><th></th></tr></thead>
+    <tbody>
+    {% for po in pos %}
+      <tr>
+        <td>#{{ po.po_id }}</td><td>{{ po.supplier_name }}</td><td>{{ po.order_date }}</td>
+        <td class="num">{{ po.item_kinds }}</td><td class="num">{{ po.total_qty }}</td>
+        <td class="num">¥{{ '%.2f'|format(po.total_amount) }}</td>
+        <td><span class="badge {{ po.status }}">{{ {'created':'待入库','received':'已入库','cancelled':'已取消'}[po.status] }}</span></td>
+        <td>
+          {% if po.status == 'created' %}
+          <form method="post" action="{{ url_for('admin_receive_purchase', po_id=po.po_id) }}">
+            <button class="primary small">确认到货入库</button>
+          </form>
+          {% endif %}
+        </td>
+      </tr>
+      <tr class="sub-row"><td colspan="8">
+        明细：
+        {% for it in items if it.po_id == po.po_id %}
+          {{ it.title }} × {{ it.qty }}（¥{{ '%.2f'|format(it.unit_price) }}）{% if not loop.last %}；{% endif %}
+        {% else %}—{% endfor %}
+      </td></tr>
+    {% else %}
+      <tr><td colspan="8" class="muted">暂无采购单。</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,199 @@
+digraph ER {
+  graph [rankdir=LR, splines=true, nodesep=0.35, ranksep=0.7, fontname="Noto Sans CJK SC", bgcolor="white", pad=0.2];
+  node  [shape=plain, fontname="Noto Sans CJK SC", fontsize=9, margin=0];
+  edge  [fontname="Noto Sans CJK SC", fontsize=8, color="#5a6b60", arrowsize=0.6];
+
+  publisher [label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4" BGCOLOR="#f2f7f1">
+      <TR><TD COLSPAN="2" BGCOLOR="#dcebdd"><B>publisher 出版社</B></TD></TR>
+      <TR><TD ALIGN="LEFT">publisher_id</TD><TD ALIGN="LEFT">PK</TD></TR>
+      <TR><TD ALIGN="LEFT">name</TD><TD ALIGN="LEFT">UQ</TD></TR>
+    </TABLE>>];
+
+  series [label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4" BGCOLOR="#f2f7f1">
+      <TR><TD COLSPAN="2" BGCOLOR="#dcebdd"><B>book_series 丛书</B></TD></TR>
+      <TR><TD ALIGN="LEFT">series_id</TD><TD ALIGN="LEFT">PK</TD></TR>
+      <TR><TD ALIGN="LEFT">series_name</TD><TD ALIGN="LEFT">UQ</TD></TR>
+    </TABLE>>];
+
+  book [label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4" BGCOLOR="#f2f7f1">
+      <TR><TD COLSPAN="2" BGCOLOR="#dcebdd"><B>book 书目</B></TD></TR>
+      <TR><TD ALIGN="LEFT">isbn</TD><TD ALIGN="LEFT">PK</TD></TR>
+      <TR><TD ALIGN="LEFT">title / price</TD><TD ALIGN="LEFT"></TD></TR>
+      <TR><TD ALIGN="LEFT">publisher_id</TD><TD ALIGN="LEFT">FK</TD></TR>
+      <TR><TD ALIGN="LEFT">series_id</TD><TD ALIGN="LEFT">FK</TD></TR>
+      <TR><TD ALIGN="LEFT">toc / description</TD><TD ALIGN="LEFT"></TD></TR>
+    </TABLE>>];
+
+  author [label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4" BGCOLOR="#f2f7f1">
+      <TR><TD COLSPAN="2" BGCOLOR="#dcebdd"><B>author 作者</B></TD></TR>
+      <TR><TD ALIGN="LEFT">author_id</TD><TD ALIGN="LEFT">PK</TD></TR>
+      <TR><TD ALIGN="LEFT">name</TD><TD ALIGN="LEFT">UQ</TD></TR>
+    </TABLE>>];
+
+  book_author [label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4" BGCOLOR="#fdf7e8">
+      <TR><TD COLSPAN="2" BGCOLOR="#f3e6c4"><B>book_author</B></TD></TR>
+      <TR><TD ALIGN="LEFT">isbn</TD><TD ALIGN="LEFT">PK,FK</TD></TR>
+      <TR><TD ALIGN="LEFT">author_id</TD><TD ALIGN="LEFT">PK,FK</TD></TR>
+      <TR><TD ALIGN="LEFT">author_order</TD><TD ALIGN="LEFT">1..4</TD></TR>
+    </TABLE>>];
+
+  keyword [label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4" BGCOLOR="#f2f7f1">
+      <TR><TD COLSPAN="2" BGCOLOR="#dcebdd"><B>keyword 关键字</B></TD></TR>
+      <TR><TD ALIGN="LEFT">keyword_id</TD><TD ALIGN="LEFT">PK</TD></TR>
+      <TR><TD ALIGN="LEFT">word</TD><TD ALIGN="LEFT">UQ</TD></TR>
+    </TABLE>>];
+
+  book_keyword [label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4" BGCOLOR="#fdf7e8">
+      <TR><TD COLSPAN="2" BGCOLOR="#f3e6c4"><B>book_keyword</B></TD></TR>
+      <TR><TD ALIGN="LEFT">isbn</TD><TD ALIGN="LEFT">PK,FK</TD></TR>
+      <TR><TD ALIGN="LEFT">keyword_id</TD><TD ALIGN="LEFT">PK,FK</TD></TR>
+    </TABLE>>];
+
+  stock [label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4" BGCOLOR="#f2f7f1">
+      <TR><TD COLSPAN="2" BGCOLOR="#dcebdd"><B>stock 库存</B></TD></TR>
+      <TR><TD ALIGN="LEFT">isbn</TD><TD ALIGN="LEFT">PK,FK</TD></TR>
+      <TR><TD ALIGN="LEFT">qty / min_qty</TD><TD ALIGN="LEFT">≥0</TD></TR>
+      <TR><TD ALIGN="LEFT">location</TD><TD ALIGN="LEFT"></TD></TR>
+    </TABLE>>];
+
+  stock_log [label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4" BGCOLOR="#f2f7f1">
+      <TR><TD COLSPAN="2" BGCOLOR="#dcebdd"><B>stock_log 库存流水</B></TD></TR>
+      <TR><TD ALIGN="LEFT">log_id</TD><TD ALIGN="LEFT">PK</TD></TR>
+      <TR><TD ALIGN="LEFT">isbn / change_qty</TD><TD ALIGN="LEFT">FK</TD></TR>
+      <TR><TD ALIGN="LEFT">reason / log_time</TD><TD ALIGN="LEFT"></TD></TR>
+    </TABLE>>];
+
+  supplier [label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4" BGCOLOR="#f2f7f1">
+      <TR><TD COLSPAN="2" BGCOLOR="#dcebdd"><B>supplier 供应商</B></TD></TR>
+      <TR><TD ALIGN="LEFT">supplier_id</TD><TD ALIGN="LEFT">PK</TD></TR>
+      <TR><TD ALIGN="LEFT">name / contact</TD><TD ALIGN="LEFT">UQ</TD></TR>
+    </TABLE>>];
+
+  supplier_book [label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4" BGCOLOR="#fdf7e8">
+      <TR><TD COLSPAN="2" BGCOLOR="#f3e6c4"><B>supplier_book</B></TD></TR>
+      <TR><TD ALIGN="LEFT">supplier_id</TD><TD ALIGN="LEFT">PK,FK</TD></TR>
+      <TR><TD ALIGN="LEFT">isbn</TD><TD ALIGN="LEFT">PK,FK</TD></TR>
+      <TR><TD ALIGN="LEFT">supply_price</TD><TD ALIGN="LEFT"></TD></TR>
+      <TR><TD ALIGN="LEFT">lead_days</TD><TD ALIGN="LEFT"></TD></TR>
+    </TABLE>>];
+
+  credit [label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4" BGCOLOR="#f2f7f1">
+      <TR><TD COLSPAN="2" BGCOLOR="#dcebdd"><B>credit_level 信用等级</B></TD></TR>
+      <TR><TD ALIGN="LEFT">level</TD><TD ALIGN="LEFT">PK</TD></TR>
+      <TR><TD ALIGN="LEFT">discount</TD><TD ALIGN="LEFT">[0,1)</TD></TR>
+      <TR><TD ALIGN="LEFT">allow_defer</TD><TD ALIGN="LEFT"></TD></TR>
+      <TR><TD ALIGN="LEFT">credit_limit</TD><TD ALIGN="LEFT">可空</TD></TR>
+    </TABLE>>];
+
+  customer [label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4" BGCOLOR="#f2f7f1">
+      <TR><TD COLSPAN="2" BGCOLOR="#dcebdd"><B>customer 客户</B></TD></TR>
+      <TR><TD ALIGN="LEFT">customer_id</TD><TD ALIGN="LEFT">PK</TD></TR>
+      <TR><TD ALIGN="LEFT">login_id</TD><TD ALIGN="LEFT">UQ</TD></TR>
+      <TR><TD ALIGN="LEFT">password_hash</TD><TD ALIGN="LEFT"></TD></TR>
+      <TR><TD ALIGN="LEFT">balance / total_spent</TD><TD ALIGN="LEFT"></TD></TR>
+      <TR><TD ALIGN="LEFT">credit_level</TD><TD ALIGN="LEFT">FK</TD></TR>
+    </TABLE>>];
+
+  orders [label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4" BGCOLOR="#f2f7f1">
+      <TR><TD COLSPAN="2" BGCOLOR="#dcebdd"><B>orders 订单</B></TD></TR>
+      <TR><TD ALIGN="LEFT">order_id</TD><TD ALIGN="LEFT">PK</TD></TR>
+      <TR><TD ALIGN="LEFT">customer_id</TD><TD ALIGN="LEFT">FK</TD></TR>
+      <TR><TD ALIGN="LEFT">status</TD><TD ALIGN="LEFT">枚举</TD></TR>
+      <TR><TD ALIGN="LEFT">total_amount</TD><TD ALIGN="LEFT">≥0</TD></TR>
+      <TR><TD ALIGN="LEFT">ship_address</TD><TD ALIGN="LEFT"></TD></TR>
+    </TABLE>>];
+
+  order_item [label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4" BGCOLOR="#fdf7e8">
+      <TR><TD COLSPAN="2" BGCOLOR="#f3e6c4"><B>order_item 订单明细</B></TD></TR>
+      <TR><TD ALIGN="LEFT">order_id</TD><TD ALIGN="LEFT">PK,FK</TD></TR>
+      <TR><TD ALIGN="LEFT">isbn</TD><TD ALIGN="LEFT">PK,FK</TD></TR>
+      <TR><TD ALIGN="LEFT">qty</TD><TD ALIGN="LEFT">&gt;0</TD></TR>
+      <TR><TD ALIGN="LEFT">unit_price / discount</TD><TD ALIGN="LEFT">快照</TD></TR>
+      <TR><TD ALIGN="LEFT">subtotal</TD><TD ALIGN="LEFT">≥0</TD></TR>
+    </TABLE>>];
+
+  shipment [label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4" BGCOLOR="#f2f7f1">
+      <TR><TD COLSPAN="2" BGCOLOR="#dcebdd"><B>shipment 发货</B></TD></TR>
+      <TR><TD ALIGN="LEFT">shipment_id</TD><TD ALIGN="LEFT">PK</TD></TR>
+      <TR><TD ALIGN="LEFT">order_id</TD><TD ALIGN="LEFT">UQ,FK</TD></TR>
+      <TR><TD ALIGN="LEFT">carrier / tracking_no</TD><TD ALIGN="LEFT"></TD></TR>
+    </TABLE>>];
+
+  txn [label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4" BGCOLOR="#f2f7f1">
+      <TR><TD COLSPAN="2" BGCOLOR="#dcebdd"><B>account_txn 账户流水</B></TD></TR>
+      <TR><TD ALIGN="LEFT">txn_id</TD><TD ALIGN="LEFT">PK</TD></TR>
+      <TR><TD ALIGN="LEFT">customer_id</TD><TD ALIGN="LEFT">FK</TD></TR>
+      <TR><TD ALIGN="LEFT">txn_type / amount</TD><TD ALIGN="LEFT"></TD></TR>
+      <TR><TD ALIGN="LEFT">balance_after</TD><TD ALIGN="LEFT"></TD></TR>
+      <TR><TD ALIGN="LEFT">order_id</TD><TD ALIGN="LEFT">FK</TD></TR>
+    </TABLE>>];
+
+  shortage [label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4" BGCOLOR="#f2f7f1">
+      <TR><TD COLSPAN="2" BGCOLOR="#dcebdd"><B>shortage 缺书登记</B></TD></TR>
+      <TR><TD ALIGN="LEFT">shortage_id</TD><TD ALIGN="LEFT">PK</TD></TR>
+      <TR><TD ALIGN="LEFT">isbn / title</TD><TD ALIGN="LEFT">可空</TD></TR>
+      <TR><TD ALIGN="LEFT">supplier_id</TD><TD ALIGN="LEFT">FK</TD></TR>
+      <TR><TD ALIGN="LEFT">qty / status</TD><TD ALIGN="LEFT"></TD></TR>
+      <TR><TD ALIGN="LEFT">open_flag</TD><TD ALIGN="LEFT">生成列</TD></TR>
+    </TABLE>>];
+
+  purchase_order [label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4" BGCOLOR="#f2f7f1">
+      <TR><TD COLSPAN="2" BGCOLOR="#dcebdd"><B>purchase_order 采购单</B></TD></TR>
+      <TR><TD ALIGN="LEFT">po_id</TD><TD ALIGN="LEFT">PK</TD></TR>
+      <TR><TD ALIGN="LEFT">supplier_id</TD><TD ALIGN="LEFT">FK</TD></TR>
+      <TR><TD ALIGN="LEFT">status</TD><TD ALIGN="LEFT">枚举</TD></TR>
+      <TR><TD ALIGN="LEFT">total_amount</TD><TD ALIGN="LEFT"></TD></TR>
+    </TABLE>>];
+
+  purchase_item [label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4" BGCOLOR="#fdf7e8">
+      <TR><TD COLSPAN="2" BGCOLOR="#f3e6c4"><B>purchase_item 采购明细</B></TD></TR>
+      <TR><TD ALIGN="LEFT">po_id</TD><TD ALIGN="LEFT">PK,FK</TD></TR>
+      <TR><TD ALIGN="LEFT">isbn</TD><TD ALIGN="LEFT">PK,FK</TD></TR>
+      <TR><TD ALIGN="LEFT">qty / unit_price</TD><TD ALIGN="LEFT">&gt;0</TD></TR>
+    </TABLE>>];
+
+  publisher -> book [xlabel="1 : N"];
+  series -> book [xlabel="1 : N"];
+  book -> book_author [xlabel="1 : N", dir=both];
+  author -> book_author [xlabel="1 : N", dir=both];
+  book -> book_keyword [xlabel="1 : N", dir=both];
+  keyword -> book_keyword [xlabel="1 : N", dir=both];
+  book -> stock [xlabel="1 : 1"];
+  book -> stock_log [xlabel="1 : N"];
+  book -> supplier_book [xlabel="1 : N", dir=both];
+  supplier -> supplier_book [xlabel="1 : N", dir=both];
+  credit -> customer [xlabel="1 : N"];
+  customer -> orders [xlabel="1 : N"];
+  orders -> order_item [xlabel="1 : N"];
+  book -> order_item [xlabel="1 : N", dir=both];
+  orders -> shipment [xlabel="1 : 1"];
+  customer -> txn [xlabel="1 : N"];
+  orders -> txn [xlabel="0..1 : N"];
+  supplier -> shortage [xlabel="0..1 : N"];
+  customer -> shortage [xlabel="0..1 : N"];
+  book -> shortage [xlabel="0..1 : N"];
+  supplier -> purchase_order [xlabel="1 : N"];
+  purchase_order -> purchase_item [xlabel="1 : N"];
+  book -> purchase_item [xlabel="1 : N", dir=both];
+
+}

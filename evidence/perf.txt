@@ -1,0 +1,20 @@
+数据规模：perf_orders 100000 行，2000 个客户
+查询：SELECT COUNT(*) AS cnt, IFNULL(SUM(total_amount),0) AS total FROM perf_orders WHERE customer_id=%s AND status IN ('paid','shipped') 参数 customer_id=777
+
+建索引前 5 次耗时(ms): 9.22, 9.21, 9.91, 9.18, 9.27
+中位数：9.22 ms
+
+建索引前执行计划：
+-> Aggregate: sum(perf_orders.total_amount), count(0)  (cost=10553 rows=1) (actual time=291..291 rows=1 loops=1)
+    -> Filter: ((perf_orders.customer_id = 777) and (perf_orders.`status` in ('paid','shipped')))  (cost=10092 rows=2001) (actual time=15.3..291 rows=23 loops=1)
+        -> Table scan on perf_orders  (cost=10092 rows=100039) (actual time=0.309..148 rows=100000 loops=1)
+
+
+建索引后 5 次耗时(ms): 0.21, 0.22, 0.21, 0.20, 0.19
+中位数：0.21 ms
+提速：44.9 倍
+
+建索引后执行计划：
+-> Aggregate: sum(perf_orders.total_amount), count(0)  (cost=16.2 rows=1) (actual time=0.176..0.177 rows=1 loops=1)
+    -> Index range scan on perf_orders using idx_perf_customer_status over (customer_id = 777 AND status = 'paid') OR (customer_id = 777 AND status = 'shipped'), with index condition: ((perf_orders.customer_id = 777) and (perf_orders.`status` in ('paid','shipped')))  (cost=10.9 rows=23) (actual time=0.0629..0.132 rows=23 loops=1)
+

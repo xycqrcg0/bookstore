@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}管理控制台 · 网上书店{% endblock %}
+{% block content %}
+<h1>管理控制台</h1>
+<section class="stats">
+  <div class="stat"><span>书目总数</span><b>{{ stats.books }}</b></div>
+  <div class="stat"><span>客户数</span><b>{{ stats.customers }}</b></div>
+  <div class="stat"><span>待付款订单</span><b>{{ stats.pending }}</b></div>
+  <div class="stat"><span>未完成缺书</span><b>{{ stats.shortages }}</b></div>
+  <div class="stat"><span>低库存书目</span><b>{{ stats.lowstock }}</b></div>
+  <div class="stat"><span>累计销售额</span><b>¥{{ '%.2f'|format(stats.revenue) }}</b></div>
+</section>
+
+<div class="two-col">
+  <section class="panel">
+    <h2>最近订单</h2>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>订单</th><th>客户</th><th class="num">金额</th><th>状态</th></tr></thead>
+      <tbody>
+      {% for o in recent %}
+        <tr><td><a href="{{ url_for('admin_orders') }}">#{{ o.order_id }}</a></td>
+            <td>{{ o.customer_name }}</td>
+            <td class="num">¥{{ '%.2f'|format(o.total_amount) }}</td>
+            <td><span class="badge {{ o.status }}">{{ {'pending':'待付款','paid':'已付款','shipped':'已发货','completed':'已完成','cancelled':'已取消'}[o.status] }}</span></td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    </div>
+  </section>
+  <section class="panel">
+    <h2>低库存预警</h2>
+    {% if alerts %}
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>书目</th><th class="num">库存</th><th class="num">下限</th></tr></thead>
+      <tbody>
+      {% for a in alerts %}
+        <tr><td><a href="{{ url_for('admin_book_edit', isbn=a.isbn) }}">{{ a.title }}</a></td>
+            <td class="num">{{ a.qty }}</td><td class="num">{{ a.min_qty }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    </div>
+    {% else %}<p class="muted">库存均高于下限。</p>{% endif %}
+  </section>
+</div>
+
+<section class="panel">
+  <h2>畅销榜</h2>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>书目</th><th class="num">销量</th><th class="num">销售额</th></tr></thead>
+    <tbody>
+    {% for s in sales %}
+      <tr><td>{{ s.title }}</td><td class="num">{{ s.sold_qty }}</td><td class="num">¥{{ '%.2f'|format(s.revenue) }}</td></tr>
+    {% else %}
+      <tr><td colspan="3" class="muted">暂无已付款订单。</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</section>
+{% endblock %}
