@@ -96,9 +96,9 @@ docker start mysql
 
 ## 报告
 
-- `docs/网上书店管理系统-课程设计报告.docx`（按指导书末尾综合实验报告模板，含环境、设计、DDL、测试、性能、备份、AI 披露）
-- `docs/网上书店管理系统-课程设计报告.pdf`
-- 重新生成：`.venv/bin/python docs/gen_dictionary.py > docs/data_dictionary.md && .venv/bin/python docs/build_report.py`（需要 python-docx，见 requirements-docs.txt）
+- `docs/网上书店管理系统-课程设计报告.docx` / `.pdf`：21 页，严格按指导书末尾综合实验报告模板的 12 节，末尾附教师评语页。
+- 字段级数据字典为附件 `docs/data_dictionary.md`，报告正文只保留表级概述表。
+- 重新生成：`.venv/bin/python docs/build_report.py`（需要 python-docx，见 requirements-docs.txt），再 `cd docs && soffice --headless --convert-to pdf --outdir . "网上书店管理系统-课程设计报告.docx"`。字典改动后先跑 `gen_dictionary.py`。
 
 ## 已知边界
 

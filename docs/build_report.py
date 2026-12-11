@@ -22,12 +22,15 @@ DICT_MD = BASE / "data_dictionary.md"
 OUT = BASE / "网上书店管理系统-课程设计报告.docx"
 
 IMG_WIDTH = {
-    "er_books.png": Cm(12.4),
-    "er_purchase.png": Cm(8.6),
-    "er_customer.png": Cm(13.0),
-    "arch.png": Cm(13.5),
+    "er_books.png": Cm(9.6),
+    "er_purchase.png": Cm(5.6),
+    "er_customer.png": Cm(10.0),
+    "arch.png": Cm(8.5),
+    "01_home.png": Cm(7.5),
+    "04_admin.png": Cm(7.5),
+    "05_purchase.png": Cm(7.5),
 }
-DEFAULT_IMG_WIDTH = Cm(15.0)
+DEFAULT_IMG_WIDTH = Cm(11.0)
 
 
 def set_east_asia(run_or_style, font_name):
@@ -251,8 +254,6 @@ def add_image(doc, src, caption):
     if not path.exists():
         print(f"missing image: {path}", file=sys.stderr)
         return
-    if src.endswith("arch.png"):
-        doc.add_page_break()
     width = IMG_WIDTH.get(Path(src).name, DEFAULT_IMG_WIDTH)
     try:
         w, h = png_size(path)
@@ -363,6 +364,10 @@ def build():
             continue
         if stripped == "<!-- pagebreak -->":
             doc.add_page_break()
+            i += 1
+            continue
+        if stripped == "<!-- spacer -->":
+            doc.add_paragraph()
             i += 1
             continue
         if stripped.startswith("## "):
