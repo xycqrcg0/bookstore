@@ -1,0 +1,15 @@
+digraph ER {
+  graph [rankdir=TB, splines=true, nodesep=0.40, ranksep=0.8, fontname="Noto Sans CJK SC", bgcolor="white", pad=0.15];
+  node [shape=box, style="rounded,filled", fillcolor="#f2f7f1", color="#7d9a86", fontname="Noto Sans CJK SC", fontsize=12, margin="0.14,0.08"];
+  edge [fontname="Noto Sans CJK SC", fontsize=10, color="#5a6b60", arrowsize=0.7];
+  supplier [label="供应商\nsupplier"];
+  supplier_book [label="供货信息\nsupplier_book"];
+  shortage [label="缺书登记\nshortage"];
+  po [label="采购单\npurchase_order"];
+  pi [label="采购明细\npurchase_item"];
+  supplier -> supplier_book [label="1 : N"];
+  supplier -> shortage [label="0..1 : N"];
+  shortage -> po [label="N : 0..1\n汇总生成", style=dashed];
+  supplier -> po [label="1 : N"];
+  po -> pi [label="1 : N"];
+}
