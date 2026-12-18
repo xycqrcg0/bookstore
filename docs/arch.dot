@@ -8,8 +8,8 @@ digraph Arch {
 
   subgraph cluster_app {
     label="Flask 应用（演示层）"; fontsize=11; color="#c9d8cd"; style="rounded,dashed";
-    routes [label="路由与权限\n登录会话 / 管理员校验", fillcolor="#f2f7f1"];
-    tmpl [label="Jinja 模板\nHTML + CSS 界面", fillcolor="#f2f7f1"];
+    spa [label="React 单页应用\nVite 构建 · fetch JSON API", fillcolor="#f2f7f1"];
+    routes [label="JSON 接口与权限\n登录会话 / 管理员校验", fillcolor="#f2f7f1"];
     dal [label="数据访问层\nPyMySQL 参数化 SQL", fillcolor="#f2f7f1"];
   }
 
@@ -21,9 +21,10 @@ digraph Arch {
     trig [label="4 个触发器\n作者上限 / 关键字上限 / 库存流水", fillcolor="#eef4fb"];
   }
 
-  customer -> routes [label="HTTP"];
-  admin -> routes [label="HTTP"];
-  routes -> tmpl [label="渲染"];
+  customer -> spa [label="HTTP"];
+  admin -> spa [label="HTTP"];
+  spa -> routes [label="JSON /api"];
+  routes -> spa [label="JSON 响应"];
   routes -> dal [label="调用"];
   dal -> tables [label="SELECT/INSERT/UPDATE"];
   dal -> views [label="查询"];

@@ -55,18 +55,18 @@
 
 | 需求 | 数据库对象 | 接口 | 测试用例 |
 |---|---|---|---|
-| R01 | book、author、keyword、v_book_catalog、idx_book_title | GET /、/book/\<isbn\> | D-01、H-04 |
-| R02 | stock、stock_log、v_stock_alert、trg_stock_au、sp_adjust_stock | /admin/books | D-03、H-11、H-13 |
-| R03 | shortage、purchase_order、sp_generate_purchase、sp_receive_purchase | /admin/shortages | D-07、H-07 |
-| R04 | customer、sp_register_customer | /register、/login | H-05 |
-| R05 | credit_level、account_txn、sp_topup、sp_set_credit_level | /topup、/admin/customers | D-06、H-08、H-09 |
-| R06 | orders、order_item、sp_place_order | /cart、/checkout | D-05、H-06 |
-| R07 | sp_pay_order、account_txn | POST /orders/\<id\>/pay | D-06、D-08 |
-| R08 | shipment、sp_ship_order、stock | POST /admin/orders/\<id\>/ship | D-08、H-10、H-11 |
-| R09 | shortage、uk_shortage_open（生成列） | /shortage | D-04、D-07 |
-| R10 | supplier、supplier_book | /admin/suppliers | 种子数据、演示截图 |
-| R11 | v_order_summary、account_txn | /orders | H-05、H-12 |
-| R12 | v_sales_by_book、v_stock_alert | /admin | 图 5-3、H-03 |
+| R01 | book、author、keyword、v_book_catalog、idx_book_title | GET /api/books?q&field、/api/books/\<isbn\> | D-01、H-04 |
+| R02 | stock、stock_log、v_stock_alert、trg_stock_au、sp_adjust_stock | /api/admin/books | D-03、H-11、H-13 |
+| R03 | shortage、purchase_order、sp_generate_purchase、sp_receive_purchase | /api/admin/shortages | D-07、H-07 |
+| R04 | customer、sp_register_customer | /api/register、/api/login | H-05 |
+| R05 | credit_level、account_txn、sp_topup、sp_set_credit_level | /api/topup、/api/admin/customers | D-06、H-08、H-09 |
+| R06 | orders、order_item、sp_place_order | POST /api/checkout | D-05、H-06 |
+| R07 | sp_pay_order、account_txn | POST /api/orders/\<id\>/pay | D-06、D-08 |
+| R08 | shipment、sp_ship_order、stock | POST /api/admin/orders/\<id\>/ship | D-08、H-10、H-11 |
+| R09 | shortage、uk_shortage_open（生成列） | /api/shortage | D-04、D-07 |
+| R10 | supplier、supplier_book | /api/admin/suppliers | 种子数据、演示截图 |
+| R11 | v_order_summary、account_txn | GET /api/orders | H-05、H-12 |
+| R12 | v_sales_by_book、v_stock_alert | GET /api/admin/dashboard | 图 5-3、H-03 |
 
 ## 二、开发与运行环境
 
@@ -76,11 +76,11 @@
 | 容器 | Docker 29.10.1，容器 mysql，宿主 10006 → 容器 3306 |
 | MySQL | 服务器 26.10.0，客户端同版本；InnoDB |
 | 数据库 | bookstore，utf8mb4 / utf8mb4_0900_ai_ci |
-| 应用运行时 | Python 3.12.13（.venv），Flask 3.1.3，Werkzeug 3.1.9，Jinja2 |
+| 应用运行时 | Python 3.12.13（.venv），Flask 3.1.3，Werkzeug 3.1.9 |
 | 数据库驱动 | PyMySQL 2.2.8（参数化查询、DictCursor） |
-| 前端 | 服务端渲染 HTML + CSS，无前端构建 |
-| 依赖管理 | requirements.txt、uv |
-| 版本控制 | Git，代码提交 d5bed79f3fb154e62a56061f0f9817ba897f0fe8 |
+| 前端 | React 19 + Vite 8（Node.js 26），Node 构建产物 `app/static/dist/` |
+| 依赖管理 | requirements.txt、uv；前端 package.json、package-lock.json（npm） |
+| 版本控制 | Git |
 | 关键配置 | DB_HOST/DB_PORT/DB_USER/DB_PASSWORD/DB_NAME；ADMIN_USER/ADMIN_PASSWORD；SECRET_KEY |
 
 口令不写入报告：数据库与应用账户口令均通过环境变量或本地脚本传入，演示默认值仅存在于被 git 忽略的部署说明中，换环境必须覆盖。
@@ -242,30 +242,30 @@ UPDATE orders SET status='shipped', shipped_at=NOW() WHERE order_id=p_order;
 
 ## 五、应用设计与实现
 
-B/S 结构：浏览器 → Flask（会话、权限、表单校验、页面渲染）→ PyMySQL 参数化 SQL → MySQL。业务规则集中在数据库端，应用层不重复实现计价、扣款、扣库存。
+B/S 结构：浏览器 → React 单页应用（fetch 调用 `/api/*` JSON 接口）→ Flask（会话、权限、参数校验）→ PyMySQL 参数化 SQL → MySQL。前端源码在 `app/frontend/`（`src/App.jsx`、`src/pages/Shop.jsx`、`src/pages/Admin.jsx`、`src/ui.jsx`、`src/api.js`），经 Vite 构建到 `app/static/dist/`，Flask 对非 API 路径返回 `index.html` 由前端路由接管；路由由手写 `resolveRoute` + `history.pushState` 实现，无路由库。业务规则集中在数据库端，应用层不重复实现计价、扣款、扣库存。
 
 ![图 5-1 系统架构](img/arch.png)
 
-选型理由：课程重点是数据库而非前端，服务端渲染无需构建链，单进程可演示；PyMySQL 支持过程调用、事务与字典游标；Werkzeug 提供 PBKDF2 口令哈希。
+选型理由：课程重点是数据库，前端用 React 单页应用把页面交互与数据接口解耦——增删购物车、表单提交与提示无需整页刷新，Flask 只提供 JSON 接口便于 curl 与测试脚本直接断言；React 19 + Vite 8 是当前默认工程栈，构建产物静态托管，运行时仍是单进程演示；PyMySQL 支持过程调用、事务与字典游标；Werkzeug 提供 PBKDF2 口令哈希。
 
-模块与路由：
+模块与路由（前端页面路径为 React 路由，接口为 `/api/*`）：
 
-| 模块 | 路由 | 说明 |
+| 模块 | 页面 / 接口 | 说明 |
 |---|---|---|
-| 书目 | GET /、/book/\<isbn\> | 检索、详情、库存状态 |
-| 购物车/下单 | /cart、/cart/add、/checkout | 会话购物车、按折扣试算、调用 sp_place_order |
-| 账户 | /register、/login、/logout、/topup | 注册登录、模拟充值（sp_topup） |
-| 订单 | /orders、/orders/\<id\>、/orders/\<id\>/pay、/cancel | 列表、详情、付款、取消 |
-| 缺书 | /shortage | 顾客登记与查看 |
-| 管理 | /admin、/admin/login | 统计、最近订单、低库存、畅销榜 |
-| 书目库存 | /admin/books、/admin/books/add、/admin/books/\<isbn\> | 新增编辑、库存调整与流水 |
-| 缺书采购 | /admin/shortages、/purchase、/purchases/\<id\>/receive | 汇总采购、到货入库 |
-| 发货与客户 | /admin/orders、/admin/orders/\<id\>/ship、/admin/customers | 发货扣库存、入账、调信用 |
-| 供应商 | /admin/suppliers | 供应商与供货报价 |
+| 书目 | `/`、`/book/<isbn>` → `GET /api/books`、`GET /api/books/<isbn>` | 检索、详情、库存状态 |
+| 购物车/下单 | `/cart`、`/checkout` → `POST /api/cart/add`、`/api/cart/remove`、`GET/POST /api/checkout` | 会话购物车、按折扣试算、调用 sp_place_order |
+| 账户 | `/register`、`/login` → `POST /api/register`、`/api/login`、`/api/logout`、`/api/topup`；会话 `GET /api/me` | 注册登录、模拟充值（sp_topup） |
+| 订单 | `/orders`、`/orders/<id>` → `GET /api/orders`、`/api/orders/<id>`、`POST /api/orders/<id>/pay`、`/cancel` | 列表、详情、付款、取消 |
+| 缺书 | `/shortage` → `GET/POST /api/shortage` | 顾客登记与查看 |
+| 管理 | `/admin`、`/admin/login` → `GET /api/admin/dashboard`、`POST /api/admin/login` | 统计、最近订单、低库存、畅销榜 |
+| 书目库存 | `/admin/books`、`/admin/books/<isbn>` → `GET /api/admin/books`、`POST /api/admin/books/add`、`GET/POST /api/admin/books/<isbn>`、`POST .../stock` | 新增编辑、库存调整与流水 |
+| 缺书采购 | `/admin/shortages` → `GET /api/admin/shortages`、`POST /api/admin/shortages/purchase`、`POST /api/admin/purchases/<id>/receive` | 汇总采购、到货入库 |
+| 发货与客户 | `/admin/orders`、`/admin/customers` → `GET /api/admin/orders`、`POST /api/admin/orders/<id>/ship`、`GET /api/admin/customers`、`POST .../topup`、`POST .../credit` | 发货扣库存、入账、调信用 |
+| 供应商 | `/admin/suppliers` → `GET/POST /api/admin/suppliers`、`POST /api/admin/suppliers/supply` | 供应商与供货报价 |
 
-数据访问与安全：全部 SQL 用 `%s` 占位符由驱动转义，无字符串拼接；口令 `generate_password_hash`（PBKDF2-SHA256，600000 次）落库，登录用常量时间比较；Flask 签名 Cookie（HttpOnly、SameSite=Lax），管理路由统一 `admin_required`；管理员账号不落库，取自环境变量；应用账户 `bookstore_app` 只有 DML+EXECUTE，建表迁移才用 root；顾客只能读写自己的订单与缺书，付款/取消先校验归属；书号 13 位数字、价格数量为正、地址非空、登录 ID 3–30 位字母数字下划线均在服务端校验。已知不足：未加 CSRF token、无限流、使用开发服务器与 HTTP。
+数据访问与安全：全部 SQL 用 `%s` 占位符由驱动转义，无字符串拼接；口令 `generate_password_hash`（PBKDF2-SHA256，600000 次）落库，登录用常量时间比较；Flask 签名 Cookie（HttpOnly、SameSite=Lax），接口 `/api/admin/*` 统一 `admin_required`（未登录 403 JSON）、顾客接口 `login_required`（未登录 401 JSON）；管理员账号不落库，取自环境变量；应用账户 `bookstore_app` 只有 DML+EXECUTE，建表迁移才用 root；顾客只能读写自己的订单与缺书，付款/取消先校验归属；书号 13 位数字、价格数量为正、地址非空、登录 ID 3–30 位字母数字下划线均在服务端校验。已知不足：未加 CSRF token、无限流、使用开发服务器与 HTTP。
 
-事务与异常：写业务在存储过程内完成后端事务，校验失败以 SIGNAL SQLSTATE 45000 抛出，过程先 ROLLBACK 再 RESIGNAL；应用捕获 `pymysql.MySQLError`，把数据库中文消息 flash 给用户，不暴露堆栈。新增书目涉及 book/book_author/book_keyword/stock 多表写入，应用层显式 begin/commit/rollback。连接在请求结束关闭。
+事务与异常：写业务在存储过程内完成后端事务，校验失败以 SIGNAL SQLSTATE 45000 抛出，过程先 ROLLBACK 再 RESIGNAL；应用捕获 `pymysql.MySQLError`，以 JSON `message` 返回数据库中文消息（`ok:false`）给前端提示，不暴露堆栈。新增书目涉及 book/book_author/book_keyword/stock 多表写入，应用层显式 begin/commit/rollback。连接在请求结束关闭。
 
 界面与演示（顾客端检索与订单、管理控制台、缺书采购）：
 
@@ -275,11 +275,11 @@ B/S 结构：浏览器 → Flask（会话、权限、表单校验、页面渲染
 
 ![图 5-4 缺书登记与采购](img/05_purchase.png)
 
-演示步骤：`docker start mysql` → `./init_db.sh` 重置演示数据 → `./run.sh` → 访问 http://127.0.0.1:5000/。顾客 zhangsan/123456 登录，检索“机器学习”、加购 3 本结算（订单待付款、自动缺书），充值后付款；管理员 /admin/login 用 admin/123456 登录，对已付款订单发货，按供应商生成采购单并确认到货（缺书关闭、库存增加），在客户信用页入账或调整等级；演示完可再次 `./init_db.sh` 复位。
+演示步骤：`docker start mysql` → `./init_db.sh` 重置演示数据 →（首次或改动前端后）`cd app/frontend && npm install && npm run build` → `./run.sh` → 访问 http://127.0.0.1:5000/。顾客 zhangsan/123456 登录，检索“机器学习”、加购 3 本结算（订单待付款、自动缺书），充值后付款；管理员 `/admin/login` 用 admin/123456 登录，对已付款订单发货，按供应商生成采购单并确认到货（缺书关闭、库存增加），在客户信用页入账或调整等级；演示完可再次 `./init_db.sh` 复位。
 
 ## 六、测试记录
 
-方法：`tests/test_db.py`（PyMySQL，独立测试书目与客户，结束清理）覆盖约束、触发器、存储过程、事务回滚；`tests/test_http.sh`（curl 会话 + SQL 核对）覆盖端到端流程；`tests/perf_test.py` 与 `tests/backup_test.sh` 覆盖性能与恢复。下表“实际结果”均取自实际执行输出，证据在 evidence/。
+方法：`tests/test_db.py`（PyMySQL，独立测试书目与客户，结束清理）覆盖约束、触发器、存储过程、事务回滚；`tests/test_http.sh`（curl 会话 + `jq` JSON 断言 + SQL 核对）覆盖端到端流程；`tests/perf_test.py` 与 `tests/backup_test.sh` 覆盖性能与恢复。下表“实际结果”均取自实际执行输出，证据在 evidence/。
 
 数据库用例：
 
@@ -311,7 +311,7 @@ B/S 结构：浏览器 → Flask（会话、权限、表单校验、页面渲染
 | H-11 | R02/R08 | 库存不足 | 补货 5 本后发货 | 发货成功，库存 8−5=3 | 与预期一致 | http_tests.txt | 通过 |
 | H-12 | R11/R08 | 已发货 | 查订单与流水 | 状态 shipped，有 sale 流水 | 状态与流水一致 | http_tests.txt | 通过 |
 
-结果：数据库 8/8、HTTP 15 项断言全部通过（H-12 合并了原状态、库存、流水三条断言）；H-14 采购入库在演示环境执行并以图 5-4 截图为证据。失败用例记录见第九节。
+结果：数据库 8/8、HTTP 15 项 JSON 断言全部通过（H-12 合并了原状态、库存、流水三条断言）；H-14 采购入库在演示环境执行并以图 5-4 截图为证据。失败用例记录见第九节。
 
 恢复与性能：B-01 mysqldump 生成 16 KB 压缩备份，SHA-256 `5d5004f1…49a7`，174 ms；B-02 异库恢复到 bookstore_restore，20 表行数、7 视图、10 过程、4 触发器全部一致，1044 ms；B-03 订单逐行与 CHECKSUM TABLE 一致；P-01 见第七节。
 
@@ -376,7 +376,7 @@ docker exec -e MYSQL_PWD=*** mysql mysqldump -uroot --single-transaction \
 
 问题三：测试脚本自身误报。现象：H-06 之后购物车为空、付款用例拿不到页面。证据：curl 未带 `-c` 时 Cookie 更新丢失；`-X POST` 强制 302 后仍用 POST。原因：脚本对会话与重定向处理错误，不是系统缺陷。解决：加 `-c` 保存 Cookie，改用 `-d ""` 让 curl 按 302 规则转 GET。防复发：封装请求函数统一处理 Cookie 与重定向。
 
-目标达成：完成需求分析、E-R、关系模式、规范化、数据字典、完整性、索引、视图、触发器、存储过程、应用、测试、性能与备份恢复全链路，两类角色可演示完整业务闭环。局限：未实现真实支付、邮件通知、分次发货、按月自动信用调整与询价；并发以重复付款/发货为主，未做高并发压测；服务端渲染未做移动端适配。后续：支付回调与对账、通知队列、分次发货、信用月度事件、ngram 检索、订单分区与销售汇总、慢查询告警。
+目标达成：完成需求分析、E-R、关系模式、规范化、数据字典、完整性、索引、视图、触发器、存储过程、应用、测试、性能与备份恢复全链路，两类角色可演示完整业务闭环。局限：未实现真实支付、邮件通知、分次发货、按月自动信用调整与询价；并发以重复付款/发货为主，未做高并发压测；单页应用仅适配桌面宽度，未针对移动端做响应式布局。后续：支付回调与对账、通知队列、分次发货、信用月度事件、ngram 检索、订单分区与销售汇总、慢查询告警。
 
 ## 十、生成式人工智能使用披露
 
@@ -384,7 +384,7 @@ docker exec -e MYSQL_PWD=*** mysql mysqldump -uroot --single-transaction \
 |---|---|
 | 工具/模型 | omp 编码助手，模型 by/deepseek-v4.1-flash-1017 |
 | 日期 | 2026-12-10 |
-| 用途 | 需求条目梳理；DDL、视图、触发器、存储过程初稿；Flask 路由与模板初稿；测试脚本、DOT 图与报告排版 |
+| 用途 | 需求条目梳理；DDL、视图、触发器、存储过程初稿；Flask JSON API 与 React 前端页面初稿；测试脚本、DOT 图与报告排版 |
 | 关键提示词 | “按指导书任务 15–17 设计网上书店管理系统，MySQL 用 Docker 容器 mysql，新建数据库，可演示”；“缺书登记设计为同一书号只允许一条未完成记录”；“造 10 万订单做索引对比并给 EXPLAIN ANALYZE” |
 | 输出中发现的问题 | shortage.isbn 外键阻止未入库书目登记；v_book_catalog 缺 toc/description 致编辑页空；测试脚本 Cookie 与重定向处理错误；部分触发器缺 DELIMITER 导致语法错误 |
 | 人工修改 | 移除不合适外键并保留快照；补视图字段与表单；修脚本；逐条核对表名列名、连接条件、NULL 与状态边界 |
@@ -395,9 +395,9 @@ docker exec -e MYSQL_PWD=*** mysql mysqldump -uroot --single-transaction \
 
 2 人小组，分工如下。
 
-**常严浩（组长）**：业务规则 BR1–BR8、需求追踪表、E-R 与关系模式、规范化；`01_schema.sql`（20 表、22 外键、CHECK、索引、生成列）、`03_programmability.sql`（7 视图、4 触发器、10 存储过程）、`05_security.sql`；Flask 全部路由与模板；`tests/test_db.py`、`test_http.sh`、`perf_test.py`、`backup_test.sh`；报告第三、四、六、七、八节与 E-R、架构图。
+**常严浩（组长）**：业务规则 BR1–BR8、需求追踪表、E-R 与关系模式、规范化；`01_schema.sql`（20 表、22 外键、CHECK、索引、生成列）、`03_programmability.sql`（7 视图、4 触发器、10 存储过程）、`05_security.sql`；Flask 全部 JSON 接口与 React 前端框架（`App.jsx`、`api.js`、`ui.jsx`）；`tests/test_db.py`、`test_http.sh`、`perf_test.py`、`backup_test.sh`；报告第三、四、六、七、八节与 E-R、架构图。
 
-**龚华**：范围边界、功能需求 R01–R12、非功能需求与验收标准；`02_seed.sql` 种子数据、`04_demo.sql` 演示数据；索引选型与视图字段逐条复核；书目检索页与订单页模板、管理端书目与缺书页面联调；`evidence/` 证据整理与复核；报告第一、二、五、九、十节与界面截图、附件清单。
+**龚华**：范围边界、功能需求 R01–R12、非功能需求与验收标准；`02_seed.sql` 种子数据、`04_demo.sql` 演示数据；索引选型与视图字段逐条复核；React 书目检索页与订单页（`pages/Shop.jsx`）、管理端书目与缺书页面（`pages/Admin.jsx`）联调；`evidence/` 证据整理与复核；报告第一、二、五、九、十节与界面截图、附件清单。
 
 Git 提交 d5bed79f3fb154e62a56061f0f9817ba897f0fe8 起包含 db/、app/、tests/、docs/、README 与运行脚本；后续报告精简提交见 `git log`。协作方式：需求与业务规则双人评审后定稿，数据库对象由常严浩实现、龚华逐条核对表名列名与连接条件；应用与测试交叉验证，任一方改动 DDL 需另一方重跑 `init_db.sh` 与测试脚本确认。两人均能解释数据模型、关键存储过程（`sp_place_order`、`sp_pay_order`、`sp_ship_order`）、事务边界与全部测试结果。
 
@@ -405,7 +405,7 @@ Git 提交 d5bed79f3fb154e62a56061f0f9817ba897f0fe8 起包含 db/、app/、tests
 
 ## 十二、附件清单
 
-- √ 源代码：app/（Flask 应用、模板、样式）
+- √ 源代码：app/（Flask JSON API `app.py`、React 前端源码 `frontend/` 与构建产物 `static/dist/`、样式 `static/style.css`）
 - √ DDL/迁移/回滚脚本：db/01_schema.sql ～ 05_security.sql
 - √ 测试数据：db/02_seed.sql、db/04_demo.sql
 - √ 测试证据：evidence/sql_tests.txt、http_tests.txt、backup.txt、perf.txt

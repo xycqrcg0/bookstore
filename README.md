@@ -1,13 +1,13 @@
 # 网上书店管理系统
 
-数据库系统原理课程设计（任务 15–17）。MySQL 8 负责数据与业务规则，Flask 提供顾客端与书店管理端，可完整演示“书目检索 → 加购下单 → 付款 → 发货 → 缺书采购入库”的闭环。
+数据库系统原理课程设计（任务 15–17）。MySQL 8 负责数据与业务规则，Flask JSON API + React 单页应用提供顾客端与书店管理端，可完整演示“书目检索 → 加购下单 → 付款 → 发货 → 缺书采购入库”的闭环。
 
 ## 目录
 
 ```
 bookstore/
 ├── db/                      # 01 建库建表、02 种子、03 视图/触发器/过程、04 演示数据、05 应用账户
-├── app/                     # Flask 应用、Jinja 模板、样式
+├── app/                     # Flask JSON API（app.py）、React 前端源码（frontend/）、构建产物（static/dist/）与样式
 ├── tests/                   # 数据库约束测试、HTTP 端到端测试、性能测试、备份恢复测试
 ├── docs/                    # 报告（md/docx/pdf）、数据字典、E-R 与架构图、界面截图
 ├── evidence/                # 测试输出、备份文件与校验和
@@ -20,6 +20,7 @@ bookstore/
 
 - Docker 容器 `mysql`，root 口令 `123456`，宿主端口 `10006`。
 - Python 3.12 虚拟环境 `.venv`（依赖见 requirements.txt）。
+- Node.js / npm（前端构建，本机验证版本 node 26.15.0、npm 12.2.3）。
 - 数据库 `bookstore`，字符集 `utf8mb4`。
 
 如果容器尚未运行：
@@ -36,6 +37,18 @@ docker start mysql
 
 脚本按顺序执行 `db/01_schema.sql` 到 `db/05_security.sql`，会**删除并重建** bookstore 库，恢复到固定演示数据（2 个订单、2 条缺书登记）。
 
+## 构建前端
+
+```bash
+cd app/frontend
+npm install
+npm run build
+```
+
+产物输出到 `app/static/dist/`（已随仓库提交，可直接运行）。修改 `app/frontend/src/` 后须重新构建；未构建时访问 `/` 返回 503 与提示文本 `前端未构建：请先 cd app/frontend && npm install && npm run build`。
+
+前端开发可在构建步骤后另开终端运行 `npm run dev`，Vite 在 5173 端口提供热更新并把 `/api` 与 `/static/style.css` 代理到 5000 端口（需先启动 Flask）。
+
 ## 启动
 
 ```bash
@@ -44,7 +57,7 @@ docker start mysql
 .venv/bin/python app/app.py
 ```
 
-访问 <http://127.0.0.1:5000/>。
+访问 <http://127.0.0.1:5000/>。Flask 提供 `/api/*` JSON 接口与 SPA 入口（其余路径返回 `app/static/dist/index.html`，由前端路由接管）。
 
 ## 演示账号
 
@@ -73,7 +86,7 @@ docker start mysql
 # 1) 数据库约束、触发器、存储过程、事务（独立测试数据，自动清理）
 .venv/bin/python tests/test_db.py
 
-# 2) HTTP 端到端（需先启动应用；自动清理测试数据）
+# 2) HTTP 端到端（需先启动应用；JSON 断言，自动清理测试数据）
 ./tests/test_http.sh
 
 # 3) 索引性能对比（创建 bookstore_perf 库，10 万订单）
@@ -96,7 +109,7 @@ docker start mysql
 
 ## 报告
 
-- `docs/网上书店管理系统-课程设计报告.docx` / `.pdf`：21 页，严格按指导书末尾综合实验报告模板的 12 节，末尾附教师评语页。
+- `docs/网上书店管理系统-课程设计报告.docx` / `.pdf`：24 页，严格按指导书末尾综合实验报告模板的 12 节，末尾附教师评语页。
 - 字段级数据字典为附件 `docs/data_dictionary.md`，报告正文只保留表级概述表。
 - 重新生成：`.venv/bin/python docs/build_report.py`（需要 python-docx，见 requirements-docs.txt），再 `cd docs && soffice --headless --convert-to pdf --outdir . "网上书店管理系统-课程设计报告.docx"`。字典改动后先跑 `gen_dictionary.py`。
 
