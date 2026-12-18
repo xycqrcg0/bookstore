@@ -8,7 +8,7 @@
 | 姓名 | 常严浩、龚华 |
 | 学号 | 常严浩 U202417336；龚华 ____________ |
 | 班级 | 软件2402 |
-| 起止日期 | 2026年11月27日 至 2026年12月11日 |
+| 起止日期 | 2026年11月27日 至 2026年12月18日 |
 | 团队成员 | 2 人：常严浩（组长）、龚华 |
 
 ## 一、项目概述与需求分析
@@ -80,7 +80,7 @@
 | 数据库驱动 | PyMySQL 2.2.8（参数化查询、DictCursor） |
 | 前端 | React 19 + Vite 8（Node.js 26），Node 构建产物 `app/static/dist/` |
 | 依赖管理 | requirements.txt、uv；前端 package.json、package-lock.json（npm） |
-| 版本控制 | Git |
+| 版本控制 | Git，初始提交 ff96fb7（2026-12-11），React 迁移 2dfe2c5（2026-12-18），完整历史见 `git log` |
 | 关键配置 | DB_HOST/DB_PORT/DB_USER/DB_PASSWORD/DB_NAME；ADMIN_USER/ADMIN_PASSWORD；SECRET_KEY |
 
 口令不写入报告：数据库与应用账户口令均通过环境变量或本地脚本传入，演示默认值仅存在于被 git 忽略的部署说明中，换环境必须覆盖。
@@ -399,7 +399,7 @@ docker exec -e MYSQL_PWD=*** mysql mysqldump -uroot --single-transaction \
 
 **龚华**：范围边界、功能需求 R01–R12、非功能需求与验收标准；`02_seed.sql` 种子数据、`04_demo.sql` 演示数据；索引选型与视图字段逐条复核；React 书目检索页与订单页（`pages/Shop.jsx`）、管理端书目与缺书页面（`pages/Admin.jsx`）联调；`evidence/` 证据整理与复核；报告第一、二、五、九、十节与界面截图、附件清单。
 
-Git 提交 d5bed79f3fb154e62a56061f0f9817ba897f0fe8 起包含 db/、app/、tests/、docs/、README 与运行脚本；后续报告精简提交见 `git log`。协作方式：需求与业务规则双人评审后定稿，数据库对象由常严浩实现、龚华逐条核对表名列名与连接条件；应用与测试交叉验证，任一方改动 DDL 需另一方重跑 `init_db.sh` 与测试脚本确认。两人均能解释数据模型、关键存储过程（`sp_place_order`、`sp_pay_order`、`sp_ship_order`）、事务边界与全部测试结果。
+Git 历史自 2026-12-11 起，两人均有提交。常严浩：`ff96fb7` 数据库设计与 Flask 演示应用、`4b315f4` 报告/图表/测试证据与运行脚本、`2dfe2c5` React SPA 前端迁移、`f955f75` Vite 路由修复。龚华：`d43a4cb` 种子与演示数据（`02_seed.sql`、`04_demo.sql`）、`9de2689`/`cd70f55`/`0631f5e` 报告精简、版式与二人分工、`cd07e5b` 功能与实现对照、`8fd23ea`/`e5296f5` 过期截图与锁文件清理。协作方式：需求与业务规则双人评审后定稿，数据库对象由常严浩实现、龚华逐条核对表名列名与连接条件；应用与测试交叉验证，任一方改动 DDL 需另一方重跑 `init_db.sh` 与测试脚本确认。两人均能解释数据模型、关键存储过程（`sp_place_order`、`sp_pay_order`、`sp_ship_order`）、事务边界与全部测试结果。
 
 <!-- pagebreak -->
 
